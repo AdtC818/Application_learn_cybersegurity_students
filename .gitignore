@@ -9,6 +9,7 @@ build/
 coverage/
 .vscode/
 backend/generated/
+backend/benchmark/resultados.json
 frontend/.vite/
 *.tsbuildinfo
 frontend/vite.config.js
