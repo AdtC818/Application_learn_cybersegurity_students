@@ -18,14 +18,8 @@ function esObjetoDeSolicitud(nodo: Node): boolean {
 }
 
 /**
- * PrototypePollutionDetector
- *
- * Flags "deep merge" style calls (lodash's `_.merge`, `Object.assign`,
- * `extend`, `defaultsDeep`, etc.) where a request object is merged into an
- * existing object without filtering keys first. If the request body
- * contains a key like `"__proto__"` or `"constructor"`, these functions can
- * let an attacker pollute `Object.prototype`, affecting the whole
- * application.
+ * Flags merge-style calls (`_.merge`, `Object.assign`, `extend`, `defaultsDeep`) that receive a whole
+ * request object. A key like "__proto__" in the body could change Object.prototype for the whole app.
  */
 export class PrototypePollutionDetector implements DetectorVulnerabilidad {
   readonly tipo = 'PROTOTYPE_POLLUTION' as const;

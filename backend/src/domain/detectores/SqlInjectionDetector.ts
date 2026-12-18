@@ -14,13 +14,8 @@ import {
 const METODOS_CONSULTA = new Set(['query', 'execute', 'raw']);
 
 /**
- * SqlInjectionDetector
- *
- * Flags calls like `db.query('SELECT * FROM users WHERE id = ' + id)` or
- * `` db.query(`SELECT * FROM users WHERE id = ${id}`) `` — i.e. a query
- * method whose first argument builds a string by concatenating or
- * interpolating a non-literal value, instead of using a parameterized
- * placeholder ("?", "$1", etc.) with a separate values array.
+ * Flags query/execute/raw calls whose first argument concatenates or interpolates a value,
+ * like `db.query('... WHERE id = ' + id)`, instead of using placeholders ("?" or "$1").
  */
 export class SqlInjectionDetector implements DetectorVulnerabilidad {
   readonly tipo = 'SQL_INJECTION' as const;

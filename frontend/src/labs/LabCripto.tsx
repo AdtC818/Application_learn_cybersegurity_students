@@ -365,7 +365,7 @@ function LabCriptoInterno({ modo }: PropsLab) {
                         </span>
                       ) : r.estado === 'roto' ? (
                         <span className="celda-rota">
-                          Era «<b>{r.clave}</b>» · intento {r.intentos}
+                          Era «<b>{r.clave}</b>», intento {r.intentos}
                         </span>
                       ) : (
                         <span className="celda-firme">No está en el diccionario</span>

@@ -17,13 +17,8 @@ function obtenerNombreVigilable(nodo: Node): string | undefined {
 }
 
 /**
- * SensitiveDataLoggingDetector
- *
- * Flags `console.log/info/warn/error/debug(...)` calls whose arguments
- * include a variable or property whose *name* suggests sensitive data
- * (password, token, creditCard, etc.). Logs are often shipped to
- * third-party services or left in plaintext files, so sensitive values
- * ending up there is a real exposure risk even without any other bug.
+ * Flags console/logger calls that log a variable or property whose name suggests sensitive data
+ * (password, token, tarjeta...). Logs often end up in plain text files or external services.
  */
 export class SensitiveDataLoggingDetector implements DetectorVulnerabilidad {
   readonly tipo = 'SENSITIVE_DATA_LOGGING' as const;

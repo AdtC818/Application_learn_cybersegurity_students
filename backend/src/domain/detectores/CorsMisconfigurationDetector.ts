@@ -25,13 +25,7 @@ function reportar(
   );
 }
 
-/**
- * CorsMisconfigurationDetector
- *
- * Flags two common CORS misconfigurations:
- *  - `res.setHeader('Access-Control-Allow-Origin', '*')` set manually.
- *  - The `cors()` middleware configured with `origin: '*'` (or `origin: true`).
- */
+/** Flags Access-Control-Allow-Origin set to '*' by hand, and cors() with origin '*' or true. */
 export class CorsMisconfigurationDetector implements DetectorVulnerabilidad {
   readonly tipo = 'CORS_MISCONFIGURATION' as const;
   readonly nombre = 'Configuración insegura de CORS';

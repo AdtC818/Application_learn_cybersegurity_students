@@ -1,10 +1,7 @@
 /**
- * Mini motor SQL de juguete para el laboratorio de inyección SQL.
- *
- * No ejecuta nada real: entiende solo lo justo (WHERE con AND/OR/NOT y
- * comparaciones, comentarios, UNION SELECT y sentencias apiladas) para que
- * se vea con exactitud cómo un texto escrito por el usuario cambia la
- * estructura de la consulta.
+ * Motor SQL de juguete para el laboratorio de inyección SQL. No ejecuta nada real: entiende lo justo
+ * (WHERE con AND/OR/NOT, comentarios, UNION SELECT y sentencias apiladas) para mostrar
+ * cómo el texto del usuario cambia la consulta.
  */
 
 export type Valor = string | number | boolean | null;

@@ -5,15 +5,7 @@ import { RegistroDetectores } from '../application/servicios/RegistroDetectores'
 import { AnalizarCodigo } from '../application/casos-uso/AnalizarCodigo';
 import { ConsultarHistorialAnalisis } from '../application/casos-uso/ConsultarHistorialAnalisis';
 
-/**
- * Contenedor (composition root)
- *
- * This is the one place where concrete infrastructure classes (the Prisma
- * adapter, the Babel adapter) get wired into the use cases that depend
- * on their ports. Everything above this file deals only in interfaces.
- * A test can build its own small container with fake adapters instead of
- * calling this function at all.
- */
+/** Composition root: the only place where the Prisma and Babel adapters are wired into the use cases. */
 export function construirContenedor() {
   const parserCodigo = new BabelParserAdapter();
   const detectores = RegistroDetectores.obtenerInstancia().obtenerTodos();

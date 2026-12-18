@@ -13,15 +13,8 @@ import {
 const METODOS_EJECUCION_SHELL = new Set(['exec', 'execSync', 'spawn']);
 
 /**
- * DangerousFunctionsDetector
- *
- * Flags calls that execute arbitrary code or shell commands:
- *  - `eval(...)` — always flagged, there is no safe use of eval on
- *    anything that isn't a hardcoded constant.
- *  - `new Function(...)` — same risk as eval, builds a function from a string.
- *  - `child_process.exec/execSync/spawn(...)` with a command string built
- *    dynamically (concatenation/interpolation) — classic OS command
- *    injection.
+ * Flags eval(), new Function() and child_process.exec/execSync/spawn() when the command is
+ * built from a variable (concatenation, template literal or a plain identifier).
  */
 export class DangerousFunctionsDetector implements DetectorVulnerabilidad {
   readonly tipo = 'DANGEROUS_FUNCTIONS' as const;

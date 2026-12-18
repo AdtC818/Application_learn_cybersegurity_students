@@ -10,13 +10,8 @@ const BANDERAS_VIGILADAS: Record<string, string> = {
 };
 
 /**
- * InsecureSessionCookiesDetector
- *
- * Flags session/cookie configuration objects (express-session,
- * cookie-session, res.cookie options, etc.) that explicitly set
- * `secure: false` or `httpOnly: false`. Both flags defaulting to false is
- * common and not flagged here (too many false positives); but an explicit
- * `false` is a clear, deliberate signal that the protection was turned off.
+ * Flags an explicit `secure: false` or `httpOnly: false` in any object. Missing flags are not
+ * flagged on purpose, because that would give too many false positives.
  */
 export class InsecureSessionCookiesDetector implements DetectorVulnerabilidad {
   readonly tipo = 'INSECURE_SESSION_COOKIES' as const;

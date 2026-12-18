@@ -20,7 +20,7 @@ export class AnalisisController {
   analizar = async (req: Request, res: Response): Promise<void> => {
     const resultado = esquemaAnalizar.safeParse(req.body);
     if (!resultado.success) {
-      res.status(400).json({ error: 'Datos de entrada inválidos', detalles: resultado.error.flatten() });
+      res.status(400).json({ error: 'Datos de entrada inválidos', detalles: z.flattenError(resultado.error) });
       return;
     }
 

@@ -4,12 +4,7 @@ import { Contenedor } from '../../config/contenedor';
 import { AnalisisController } from './controllers/AnalisisController';
 import { crearRutasAnalisis } from './routes/analisis.routes';
 
-/**
- * Builds the Express app, wiring HTTP routes to controllers built from the
- * use cases in the given container. Kept as a plain function (not a class)
- * so tests can build an app with a fake container and hit it with
- * supertest without starting a real server.
- */
+/** Builds the Express app from a container. It is a plain function, so a test can pass a fake container. */
 export function crearServidor(contenedor: Contenedor): Express {
   const app = express();
 

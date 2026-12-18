@@ -97,14 +97,14 @@ export function respuestaJuguete(a: AnalisisUrl): { titulo: string; cuerpo: stri
   if (ip === '127.0.0.1' && a.ruta.startsWith('/admin')) {
     return {
       titulo: 'Panel de administración (solo escucha en localhost)',
-      cuerpo: 'Usuarios: admin, ana, luis · [Borrar usuario] [Exportar base]',
+      cuerpo: 'Usuarios: admin, ana, luis | [Borrar usuario] [Exportar base]',
       sensible: true,
     };
   }
   if (ip === '10.0.0.5') {
     return {
       titulo: 'Servidor interno 10.0.0.5',
-      cuerpo: 'Index of /backups → copia-base-2024.sql',
+      cuerpo: 'Index of /backups: copia-base-2024.sql',
       sensible: true,
     };
   }

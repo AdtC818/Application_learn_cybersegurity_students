@@ -1,12 +1,6 @@
 import { Hallazgo } from './Hallazgo';
 
-/**
- * Analisis (Analysis)
- *
- * One completed run of the static-analysis engine over a snippet of code.
- * This is what gets persisted so a student can come back later and see
- * their analysis history.
- */
+/** One analysis run over a code snippet. This is what the history saves. */
 export interface AnalisisProps {
   id?: string;
   nombreArchivo?: string;

@@ -1,19 +1,8 @@
-/**
- * Hallazgo (Finding)
- *
- * Represents a single security issue detected in a piece of source code.
- * This is the central entity of the domain: every detector produces zero or
- * more Hallazgo instances, and the rest of the system (HTTP layer,
- * persistence, frontend) only ever deals with this shape.
- */
+/** One security issue found in the code. Every detector returns a list of these. */
 
 export type Severidad = 'CRITICA' | 'ALTA' | 'MEDIA' | 'BAJA';
 
-/**
- * The 12 vulnerability categories this tool is scoped to detect.
- * Keeping this as a union (instead of a free string) means the registry,
- * the detectors and the persistence layer all stay in sync at compile time.
- */
+/** The 12 categories. A union type keeps the detectors, the registry and the database in sync at compile time. */
 export type TipoVulnerabilidad =
   | 'SQL_INJECTION'
   | 'XSS'
@@ -38,10 +27,7 @@ export interface HallazgoProps {
   recomendacion: string;
 }
 
-/**
- * Immutable value object. Detectors build these; nothing downstream
- * mutates them.
- */
+/** Immutable: detectors create it and nothing changes it later. */
 export class Hallazgo {
   readonly tipo: TipoVulnerabilidad;
   readonly severidad: Severidad;

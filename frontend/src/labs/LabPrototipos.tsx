@@ -290,7 +290,7 @@ function LabPrototiposInterno({ modo }: PropsLab) {
                     {iconoPaso(p)}
                   </span>
                   <span>
-                    <code className="codigo">{p.ruta}</code> — {p.detalle}
+                    <code className="codigo">{p.ruta}</code>: {p.detalle}
                   </span>
                 </li>
               ))}

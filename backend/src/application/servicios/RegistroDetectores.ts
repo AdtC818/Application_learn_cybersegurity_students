@@ -13,13 +13,8 @@ import { DangerousFunctionsDetector } from '../../domain/detectores/DangerousFun
 import { SensitiveDataLoggingDetector } from '../../domain/detectores/SensitiveDataLoggingDetector';
 
 /**
- * RegistroDetectores (Factory / Registry)
- *
- * The single place in the codebase that knows about all 12 concrete
- * detector classes. Everything else (the use case, the HTTP layer, tests)
- * only ever sees `DetectorVulnerabilidad[]` and never imports a concrete
- * detector directly. Adding a 13th vulnerability category means writing
- * one new class and adding one line here — nothing else changes.
+ * The only place that knows the 12 concrete detectors. To add a category,
+ * write a new detector class and add one line here.
  */
 export class RegistroDetectores {
   private static instancia: RegistroDetectores;

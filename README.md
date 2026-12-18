@@ -4,7 +4,7 @@
 
 Static analysis tool that detects and pedagogically explains common security vulnerabilities in JavaScript/Node.js code, built for students and junior developers learning application security. Given a code snippet, it parses it into an AST (never executes it) and checks it against 12 vulnerability categories, returning, for each finding, a plain-language explanation of the risk and a concrete recommendation to fix it.
 
-This is the software component of an undergraduate thesis project (Systems and Computer Engineering, UPTC), whose scope also includes a benchmark against Semgrep (precision/recall) and a perception/acceptance survey (run outside the app, e.g. with Google Forms) — not a measurement of learning outcomes.
+This is the software component of an undergraduate thesis project (Systems and Computer Engineering, UPTC), whose scope also includes a benchmark against Semgrep (precision/recall) and a perception/acceptance survey (run outside the app, e.g. with Google Forms). It is not a measurement of learning outcomes.
 
 ## Vulnerability categories detected
 
@@ -36,21 +36,21 @@ backend/src/
 
 Design patterns used, and why:
 
-- **Strategy** — each of the 12 vulnerability checks implements `DetectorVulnerabilidad`. The use case just runs every registered strategy and merges the results; adding a 13th category never touches existing code.
-- **Adapter** — `BabelParserAdapter` is the only file that imports `@babel/parser`. The rest of the system depends on the `ParserCodigo` port, so the parsing library could be swapped later without touching any detector.
-- **Factory / Registry** — `RegistroDetectores` is the single place that knows about all 12 concrete detector classes.
-- **Repository** — the `RepositorioAnalisis` port abstracts persistence; `PrismaRepositorioAnalisis` is the concrete Postgres-backed implementation. Tests use a simple in-memory fake instead.
+- **Strategy:** each of the 12 vulnerability checks implements `DetectorVulnerabilidad`. The use case just runs every registered strategy and merges the results; adding a 13th category never touches existing code.
+- **Adapter:** `BabelParserAdapter` is the only file that imports `@babel/parser`. The rest of the system depends on the `ParserCodigo` port, so the parsing library could be swapped later without touching any detector.
+- **Factory / Registry:** `RegistroDetectores` is the single place that knows about all 12 concrete detector classes.
+- **Repository:** the `RepositorioAnalisis` port abstracts persistence; `PrismaRepositorioAnalisis` is the concrete Postgres-backed implementation. Tests use a simple in-memory fake instead.
 
-**Important security note:** this tool only performs *static* analysis (AST inspection). It never executes submitted code (no `eval`, no `vm.Script`, no sandboxing) — user-submitted code is treated as untrusted input end-to-end.
+**Important security note:** this tool only performs *static* analysis (AST inspection). It never executes submitted code (no `eval`, no `vm.Script`, no sandboxing). User-submitted code is treated as untrusted input end-to-end.
 
 ## Interactive labs
 
 Besides the analyzer, the UI has a **lab for each of the 12 categories** (`#/labs`, or the "Learn with a lab" button on any finding). Each lab follows the same four stages, so a student never has to read a paragraph to get the idea:
 
-1. **Understand** — a three-step picture of how the flaw works, plus the vulnerable code with the dangerous lines annotated.
-2. **Attack** — a live simulation: the student types input (or picks a ready-made payload), watches an animated diagram of what happens, and flips between *vulnerable* and *safe* code to compare.
-3. **Fix** — vulnerable and safe code side by side, with a copy button.
-4. **Prove it** — a one-question challenge. Completed labs are remembered in the browser (`localStorage`).
+1. **Understand:** a three-step picture of how the flaw works, plus the vulnerable code with the dangerous lines annotated.
+2. **Attack:** a live simulation. The student types input (or picks a ready-made payload), watches an animated diagram of what happens, and flips between *vulnerable* and *safe* code to compare.
+3. **Fix:** vulnerable and safe code side by side, with a copy button.
+4. **Prove it:** a one-question challenge. Completed labs are remembered in the browser (`localStorage`).
 
 Everything in the labs is a **client-side simulation**: nothing the student types is ever executed. The XSS preview lives in a `sandbox=""` iframe with a restrictive CSP, the SQL/NoSQL/prototype/path/SSRF/command examples run against small models written for the lab, and the crypto lab uses the browser's WebCrypto (PBKDF2) plus a TypeScript MD5 to measure real hashing speed on the student's own machine. Animations respect `prefers-reduced-motion`, and the diagrams stay legible on a phone.
 
@@ -69,7 +69,7 @@ The vulnerable snippet of every lab is written so that the real backend analyzer
 
 - **Backend:** TypeScript, Express, `@babel/parser` + `@babel/traverse` (AST), Prisma + PostgreSQL (analysis history), Zod (request validation), Vitest (tests).
 - **Frontend:** React + Vite, TypeScript, plain CSS with design tokens, self-hosted fonts (`@fontsource`), Vitest for the lab logic.
-- **Deployment target (free tier):** Render/Railway (backend) + Vercel (frontend) + Neon/Supabase (Postgres) — nothing to install for the end user, everything runs in the browser.
+- **Deployment target (free tier):** Render/Railway (backend) + Vercel (frontend) + Neon/Supabase (Postgres). Nothing to install for the end user: everything runs in the browser.
 
 ## How to run it locally
 

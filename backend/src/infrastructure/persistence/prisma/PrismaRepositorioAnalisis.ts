@@ -3,14 +3,7 @@ import { RepositorioAnalisis } from '../../../domain/ports/RepositorioAnalisis';
 import { Analisis } from '../../../domain/entities/Analisis';
 import { Hallazgo, HallazgoProps } from '../../../domain/entities/Hallazgo';
 
-/**
- * PrismaRepositorioAnalisis
- *
- * Implements the RepositorioAnalisis port on top of Prisma/PostgreSQL.
- * Findings are stored as a JSON column and rehydrated into real Hallazgo
- * instances on the way out, so nothing outside this file ever has to know
- * the storage representation differs from the domain entity.
- */
+/** RepositorioAnalisis on top of Prisma. Findings are saved as JSON and turned back into Hallazgo objects when read. */
 export class PrismaRepositorioAnalisis implements RepositorioAnalisis {
   constructor(private readonly prisma: PrismaClient) {}
 
