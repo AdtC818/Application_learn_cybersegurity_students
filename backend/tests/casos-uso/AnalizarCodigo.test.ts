@@ -4,6 +4,7 @@ import { RegistroDetectores } from '../../src/application/servicios/RegistroDete
 import { BabelParserAdapter } from '../../src/infrastructure/parsers/BabelParserAdapter';
 import { RepositorioAnalisis } from '../../src/domain/ports/RepositorioAnalisis';
 import { Analisis } from '../../src/domain/entities/Analisis';
+import { ErrorParseo } from '../../src/domain/ports/ParserCodigo';
 
 /** In-memory fake so this test never touches a real database. */
 class RepositorioAnalisisFalso implements RepositorioAnalisis {
@@ -66,6 +67,28 @@ describe('AnalizarCodigo (caso de uso, integración de todos los detectores)', (
 
   it('propaga un error de parseo para código con sintaxis inválida', async () => {
     const { casoUso } = construir();
-    await expect(casoUso.ejecutar({ codigoFuente: 'function ( { ' })).rejects.toThrow();
+    await expect(casoUso.ejecutar({ codigoFuente: 'function ( { ' })).rejects.toBeInstanceOf(ErrorParseo);
+  });
+
+  it('no reporta nada para código vacío', async () => {
+    const { casoUso } = construir();
+    const analisis = await casoUso.ejecutar({ codigoFuente: '' });
+    expect(analisis.totalHallazgos).toBe(0);
+  });
+
+  it('no reporta nada para código con solo comentarios', async () => {
+    const { casoUso } = construir();
+    const codigo = `
+      // Ruta de prueba, todavía sin lógica
+      /* Aquí irá el login */
+    `;
+    const analisis = await casoUso.ejecutar({ codigoFuente: codigo });
+    expect(analisis.totalHallazgos).toBe(0);
+  });
+
+  it('no guarda el análisis cuando guardarEnHistorial es false', async () => {
+    const { casoUso, repositorio } = construir();
+    await casoUso.ejecutar({ codigoFuente: 'const x = 1;', guardarEnHistorial: false });
+    expect(repositorio.guardados).toHaveLength(0);
   });
 });
