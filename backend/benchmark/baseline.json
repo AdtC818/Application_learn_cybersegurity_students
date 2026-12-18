@@ -1,0 +1,76 @@
+{
+  "categorias": {
+    "SQL_INJECTION": {
+      "vp": 4,
+      "fn": 1,
+      "fp": 1,
+      "vn": 4
+    },
+    "XSS": {
+      "vp": 3,
+      "fn": 2,
+      "fp": 0,
+      "vn": 5
+    },
+    "HARDCODED_SECRETS": {
+      "vp": 2,
+      "fn": 3,
+      "fp": 0,
+      "vn": 5
+    },
+    "WEAK_CRYPTO": {
+      "vp": 3,
+      "fn": 2,
+      "fp": 0,
+      "vn": 5
+    },
+    "NOSQL_INJECTION": {
+      "vp": 1,
+      "fn": 4,
+      "fp": 0,
+      "vn": 5
+    },
+    "PATH_TRAVERSAL": {
+      "vp": 3,
+      "fn": 2,
+      "fp": 1,
+      "vn": 4
+    },
+    "PROTOTYPE_POLLUTION": {
+      "vp": 0,
+      "fn": 5,
+      "fp": 1,
+      "vn": 4
+    },
+    "CORS_MISCONFIGURATION": {
+      "vp": 1,
+      "fn": 4,
+      "fp": 0,
+      "vn": 5
+    },
+    "INSECURE_SESSION_COOKIES": {
+      "vp": 2,
+      "fn": 3,
+      "fp": 0,
+      "vn": 5
+    },
+    "SSRF": {
+      "vp": 3,
+      "fn": 2,
+      "fp": 1,
+      "vn": 4
+    },
+    "DANGEROUS_FUNCTIONS": {
+      "vp": 2,
+      "fn": 3,
+      "fp": 0,
+      "vn": 5
+    },
+    "SENSITIVE_DATA_LOGGING": {
+      "vp": 2,
+      "fn": 3,
+      "fp": 0,
+      "vn": 5
+    }
+  }
+}

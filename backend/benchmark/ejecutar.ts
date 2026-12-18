@@ -7,32 +7,32 @@ import type { TipoVulnerabilidad } from '../src/domain/entities/Hallazgo';
 import { ErrorParseo } from '../src/domain/ports/ParserCodigo';
 import type { RepositorioAnalisis } from '../src/domain/ports/RepositorioAnalisis';
 import { BabelParserAdapter } from '../src/infrastructure/parsers/BabelParserAdapter';
+import { compararConBaseline } from './baseline';
 import {
   calcularMetricas,
   clasificarCaso,
   contarResultados,
+  intervaloWilson,
   sumarConteos,
+  type Conteo,
   type Esperado,
+  type Intervalo,
   type Metricas,
   type ResultadoCaso,
 } from './metricas';
 
-/**
- * Benchmark runner.
- *
- * Reads every case in benchmark/casos/<TIPO>/ as plain TEXT, analyzes it with the
- * same use case the API uses (the Babel parser + the 12 registered detectors) and
- * prints VP, FN, FP, VN, precision, recall and F1 per category and in total.
- *
- * The cases are vulnerable code on purpose: they are never required, imported
- * or evaluated. They are only parsed into an AST. No database is used.
- */
+// Benchmark runner. Each case in casos/<TIPO>/ is read as plain text and analyzed with the
+// same use case the API uses. Cases are never required, imported or run.
+// Options: --comprobar fails if the results are worse than baseline.json.
+//          --actualizar-baseline saves the current counts as the new baseline.
 
 const CARPETA_CASOS = path.join(__dirname, 'casos');
 const ARCHIVO_RESULTADOS = path.join(__dirname, 'resultados.json');
+const ARCHIVO_BASELINE = path.join(__dirname, 'baseline.json');
 const PATRON_NOMBRE = /^(\d{2})-(vulnerable|seguro)\.js$/;
 const PREFIJO_CASO = '// caso:';
 const PREFIJO_LIMITACION = '// limitacion:';
+const OPCIONES_VALIDAS = ['--comprobar', '--actualizar-baseline'];
 
 interface CasoEvaluado {
   categoria: TipoVulnerabilidad;
@@ -44,7 +44,12 @@ interface CasoEvaluado {
   resultado: ResultadoCaso;
 }
 
-/** Repository that refuses to save: the benchmark never touches a database. */
+interface Intervalos {
+  precision: Intervalo | null;
+  recall: Intervalo | null;
+}
+
+/** Repository that refuses to save: the benchmark never uses a database. */
 class RepositorioSinPersistencia implements RepositorioAnalisis {
   async guardar(): Promise<Analisis> {
     throw new Error('El banco de pruebas no guarda análisis.');
@@ -63,7 +68,7 @@ function esTipoValido(nombre: string, tipos: readonly TipoVulnerabilidad[]): nom
   return (tipos as readonly string[]).includes(nombre);
 }
 
-/** casos/ must hold exactly one folder per detector type, and nothing else. */
+/** casos/ must have exactly one folder per detector type, and nothing else. */
 function comprobarCarpetas(tipos: readonly TipoVulnerabilidad[]): void {
   if (!fs.existsSync(CARPETA_CASOS)) {
     throw new Error(`No existe la carpeta de casos: ${CARPETA_CASOS}`);
@@ -80,7 +85,7 @@ function comprobarCarpetas(tipos: readonly TipoVulnerabilidad[]): void {
   }
 }
 
-/** Reads the header: `// caso:` on line 1 and, optionally, `// limitacion:` on line 2. */
+/** Reads the header: "// caso:" on line 1 and, optionally, "// limitacion:" on line 2. */
 function leerEncabezado(
   lineas: readonly string[],
   ruta: string,
@@ -101,10 +106,7 @@ function leerEncabezado(
   return { descripcion, limitacion };
 }
 
-/**
- * Blanks the header lines without removing them: the labels cannot trigger
- * a detector, and the line numbers of the code stay the same.
- */
+/** Blanks the header lines so they cannot trigger a detector. Line numbers stay the same. */
 function quitarEncabezado(lineas: readonly string[], conLimitacion: boolean): string {
   const codigo = [...lineas];
   codigo[0] = '';
@@ -139,7 +141,7 @@ async function evaluarCategoria(
     numerosUsados.add(numero);
     const esperado: Esperado = tipoDeCaso === 'vulnerable' ? 'vulnerable' : 'seguro';
 
-    // Read as TEXT only: the case is never required, imported or evaluated.
+    // The case is only read as text here. It is never required, imported or run.
     const lineas = fs.readFileSync(path.join(carpeta, archivo), 'utf8').split(/\r?\n/);
     const { descripcion, limitacion } = leerEncabezado(lineas, ruta);
     const codigoFuente = quitarEncabezado(lineas, limitacion !== null);
@@ -174,6 +176,10 @@ function porcentaje(valor: number | null): string {
   return valor === null ? 'n/a' : `${(valor * 100).toFixed(1)} %`;
 }
 
+function textoIntervalo(intervalo: Intervalo | null): string {
+  return intervalo === null ? 'n/a' : `${porcentaje(intervalo.inferior)} a ${porcentaje(intervalo.superior)}`;
+}
+
 function fila(nombre: string, columnas: readonly string[], tasas: readonly string[]): string {
   return (
     nombre.padEnd(26) +
@@ -194,6 +200,7 @@ function imprimir(
   casos: readonly CasoEvaluado[],
   porCategoria: ReadonlyMap<TipoVulnerabilidad, Metricas>,
   total: Metricas,
+  intervalos: Intervalos,
 ): void {
   const encabezado = fila('Categoría', ['VP', 'FN', 'FP', 'VN'], ['Precisión', 'Recall', 'F1']);
   console.log(`\nBanco de pruebas: ${casos.length} casos en ${porCategoria.size} categorías\n`);
@@ -204,9 +211,10 @@ function imprimir(
   }
   console.log('-'.repeat(encabezado.length));
   console.log(filaDeMetricas('TOTAL', total));
-  console.log(
-    `\nCasos vulnerables: ${total.vp + total.fn} (VP + FN) · casos seguros: ${total.vn + total.fp} (VN + FP)`,
-  );
+
+  console.log(`\nPrecisión total: ${porcentaje(total.precision)} (IC 95 %: ${textoIntervalo(intervalos.precision)})`);
+  console.log(`Recall total: ${porcentaje(total.recall)} (IC 95 %: ${textoIntervalo(intervalos.recall)})`);
+  console.log(`Casos vulnerables: ${total.vp + total.fn} (VP + FN), casos seguros: ${total.vn + total.fp} (VN + FP)`);
 
   const fallos = casos.filter((caso) => caso.resultado === 'FN' || caso.resultado === 'FP');
   console.log(`\nFallos (${fallos.length}):`);
@@ -215,8 +223,8 @@ function imprimir(
   }
   for (const caso of fallos) {
     const marca = caso.limitacion !== null ? ' [limitación marcada]' : '';
-    const salto = caso.tiposEncontrados.length > 0 ? ` | saltó: ${caso.tiposEncontrados.join(', ')}` : '';
-    console.log(`  ${caso.resultado}  ${caso.categoria}/${caso.archivo}${marca} — ${caso.descripcion}${salto}`);
+    const salto = caso.tiposEncontrados.length > 0 ? ` (saltó: ${caso.tiposEncontrados.join(', ')})` : '';
+    console.log(`  ${caso.resultado}  ${caso.categoria}/${caso.archivo}${marca}: ${caso.descripcion}${salto}`);
   }
 
   const marcadosPeroDetectados = casos.filter((caso) => caso.limitacion !== null && caso.resultado === 'VP');
@@ -226,7 +234,80 @@ function imprimir(
   }
 }
 
+function soloConteos(porCategoria: ReadonlyMap<TipoVulnerabilidad, Metricas>): Record<string, Conteo> {
+  return Object.fromEntries(
+    [...porCategoria].map(([categoria, m]) => [categoria, { vp: m.vp, fn: m.fn, fp: m.fp, vn: m.vn }]),
+  );
+}
+
+function esConteo(valor: unknown): valor is Conteo {
+  if (typeof valor !== 'object' || valor === null) {
+    return false;
+  }
+  const campos = valor as Record<string, unknown>;
+  return ['vp', 'fn', 'fp', 'vn'].every((campo) => Number.isInteger(campos[campo]));
+}
+
+function leerBaseline(): Record<string, Conteo> {
+  if (!fs.existsSync(ARCHIVO_BASELINE)) {
+    throw new Error(
+      'No existe benchmark/baseline.json. Créalo con: npm run benchmark --workspace=backend -- --actualizar-baseline',
+    );
+  }
+  const datos: unknown = JSON.parse(fs.readFileSync(ARCHIVO_BASELINE, 'utf8'));
+  const categorias = typeof datos === 'object' && datos !== null ? (datos as { categorias?: unknown }).categorias : undefined;
+  if (typeof categorias !== 'object' || categorias === null) {
+    throw new Error('baseline.json no tiene el formato esperado: { "categorias": { ... } }');
+  }
+  const entradas = Object.entries(categorias as Record<string, unknown>).map(([categoria, conteo]): [string, Conteo] => {
+    if (!esConteo(conteo)) {
+      throw new Error(`baseline.json: la categoría ${categoria} debe tener vp, fn, fp y vn enteros.`);
+    }
+    return [categoria, conteo];
+  });
+  return Object.fromEntries(entradas);
+}
+
+function guardarBaseline(porCategoria: ReadonlyMap<TipoVulnerabilidad, Metricas>): void {
+  const contenido = { categorias: soloConteos(porCategoria) };
+  fs.writeFileSync(ARCHIVO_BASELINE, `${JSON.stringify(contenido, null, 2)}\n`, 'utf8');
+  console.log(`\nBaseline actualizado en ${path.relative(process.cwd(), ARCHIVO_BASELINE)}`);
+}
+
+/** Returns false when there is at least one regression. Improvements are only printed. */
+function comprobarContraBaseline(porCategoria: ReadonlyMap<TipoVulnerabilidad, Metricas>): boolean {
+  const { regresiones, mejoras } = compararConBaseline(soloConteos(porCategoria), leerBaseline());
+  if (mejoras.length > 0) {
+    console.log('\nMejoras respecto al baseline (el baseline no se cambia solo):');
+    for (const mejora of mejoras) {
+      console.log(`  ${mejora}`);
+    }
+  }
+  if (regresiones.length > 0) {
+    console.error('\nRegresiones respecto al baseline:');
+    for (const regresion of regresiones) {
+      console.error(`  ${regresion}`);
+    }
+    return false;
+  }
+  console.log('\nSin regresiones respecto al baseline.');
+  return true;
+}
+
+function leerOpciones(): Set<string> {
+  const opciones = new Set(process.argv.slice(2));
+  const desconocidas = [...opciones].filter((opcion) => !OPCIONES_VALIDAS.includes(opcion));
+  if (desconocidas.length > 0) {
+    throw new Error(`Opción desconocida: ${desconocidas.join(', ')}. Usa ${OPCIONES_VALIDAS.join(' o ')}.`);
+  }
+  if (opciones.size > 1) {
+    throw new Error('Usa --comprobar o --actualizar-baseline, no las dos a la vez.');
+  }
+  return opciones;
+}
+
 async function main(): Promise<void> {
+  const opciones = leerOpciones();
   const detectores = RegistroDetectores.obtenerInstancia().obtenerTodos();
   const tipos = detectores.map((detector) => detector.tipo);
   comprobarCarpetas(tipos);
@@ -240,12 +321,27 @@ async function main(): Promise<void> {
     porCategoria.set(categoria, calcularMetricas(contarResultados(evaluados.map((caso) => caso.resultado))));
   }
   const total = calcularMetricas(sumarConteos([...porCategoria.values()]));
+  const intervalos: Intervalos = {
+    precision: intervaloWilson(total.vp, total.vp + total.fp),
+    recall: intervaloWilson(total.vp, total.vp + total.fn),
+  };
 
-  imprimir(casos, porCategoria, total);
+  imprimir(casos, porCategoria, total, intervalos);
 
-  const resultados = { totales: total, categorias: Object.fromEntries(porCategoria), casos };
+  const resultados = {
+    totales: { ...total, intervalos95: intervalos },
+    categorias: Object.fromEntries(porCategoria),
+    casos,
+  };
   fs.writeFileSync(ARCHIVO_RESULTADOS, `${JSON.stringify(resultados, null, 2)}\n`, 'utf8');
   console.log(`\nResultados guardados en ${path.relative(process.cwd(), ARCHIVO_RESULTADOS)}`);
+
+  if (opciones.has('--actualizar-baseline')) {
+    guardarBaseline(porCategoria);
+  }
+  if (opciones.has('--comprobar') && !comprobarContraBaseline(porCategoria)) {
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error: unknown) => {

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "benchmark": "tsx benchmark/ejecutar.ts",
+    "benchmark:check": "tsx benchmark/ejecutar.ts --comprobar",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev"
   },

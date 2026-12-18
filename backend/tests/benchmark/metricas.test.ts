@@ -3,6 +3,7 @@ import {
   calcularMetricas,
   clasificarCaso,
   contarResultados,
+  intervaloWilson,
   sumarConteos,
 } from '../../benchmark/metricas';
 
@@ -51,5 +52,16 @@ describe('Banco de pruebas: cálculo de métricas', () => {
     expect(sql).toEqual({ vp: 2, fn: 1, fp: 0, vn: 1 });
     expect(xss).toEqual({ vp: 0, fn: 1, fp: 1, vn: 2 });
     expect(sumarConteos([sql, xss])).toEqual({ vp: 2, fn: 2, fp: 1, vn: 3 });
+  });
+
+  it('calcula el intervalo de Wilson del 95 % con 5 aciertos de 10', () => {
+    const intervalo = intervaloWilson(5, 10);
+
+    expect(intervalo?.inferior).toBeCloseTo(0.2366, 4);
+    expect(intervalo?.superior).toBeCloseTo(0.7634, 4);
+  });
+
+  it('devuelve null en el intervalo de Wilson cuando el total es 0', () => {
+    expect(intervaloWilson(0, 0)).toBeNull();
   });
 });
