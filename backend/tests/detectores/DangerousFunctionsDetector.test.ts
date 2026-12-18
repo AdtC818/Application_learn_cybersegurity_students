@@ -27,4 +27,26 @@ describe('DangerousFunctionsDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('no reporta nada con spawn y los argumentos en un arreglo', () => {
+    const codigo = `
+      app.get('/ping', (req, res) => {
+        child_process.spawn('ping', ['-c', '1', req.query.host]);
+      });
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(0);
+  });
+
+  it('reporta la línea y la severidad CRITICA con new Function', () => {
+    const codigo = `
+      function crearCalculadora(formula) {
+        return new Function('x', 'return ' + formula);
+      }
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+    expect(hallazgos[0].linea).toBe(3);
+    expect(hallazgos[0].severidad).toBe('CRITICA');
+  });
 });

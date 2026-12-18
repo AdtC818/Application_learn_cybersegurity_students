@@ -27,4 +27,38 @@ describe('SsrfDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('detecta axios.get con un template literal que lleva req.query', () => {
+    const codigo = `
+      app.get('/estado', async (req, res) => {
+        const respuesta = await axios.get(\`http://\${req.query.host}/estado\`);
+        res.json(respuesta.data);
+      });
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+  });
+
+  it('no reporta nada cuando el dato del usuario solo va en params hacia una URL fija', () => {
+    const codigo = `
+      app.get('/clima', async (req, res) => {
+        const respuesta = await axios.get('https://api.clima.example.com/hoy', { params: { ciudad: req.query.ciudad } });
+        res.json(respuesta.data);
+      });
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(0);
+  });
+
+  it('reporta la línea y la severidad ALTA con http.request y req.body', () => {
+    const codigo = `
+      app.post('/reenviar', (req, res) => {
+        http.request(req.body.destino, (respuesta) => respuesta.pipe(res)).end();
+      });
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+    expect(hallazgos[0].linea).toBe(3);
+    expect(hallazgos[0].severidad).toBe('ALTA');
+  });
 });

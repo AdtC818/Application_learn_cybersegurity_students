@@ -35,4 +35,26 @@ describe('XssDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('no reporta nada cuando se usa textContent con contenido dinámico', () => {
+    const codigo = `
+      function mostrarComentario(texto) {
+        document.getElementById('caja').textContent = texto;
+      }
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(0);
+  });
+
+  it('reporta la línea y la severidad ALTA con outerHTML y un template literal', () => {
+    const codigo = `
+      function pintarItem(item) {
+        lista.outerHTML = \`<li>\${item.nombre}</li>\`;
+      }
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+    expect(hallazgos[0].linea).toBe(3);
+    expect(hallazgos[0].severidad).toBe('ALTA');
+  });
 });

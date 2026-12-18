@@ -2,12 +2,14 @@ node_modules/
 dist/
 build/
 .env
-.env.local
+.env.*
+!.env.example
 .DS_Store
 *.log
 coverage/
 .vscode/
 backend/generated/
+backend/benchmark/resultados.json
 frontend/.vite/
 *.tsbuildinfo
 frontend/vite.config.js

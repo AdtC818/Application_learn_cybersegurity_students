@@ -33,4 +33,15 @@ describe('HardcodedSecretsDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('reporta la línea y la severidad ALTA de un secreto asignado a una propiedad', () => {
+    const codigo = `
+      const config = {};
+      config.jwtSecret = 'clave-del-proyecto-final';
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+    expect(hallazgos[0].linea).toBe(3);
+    expect(hallazgos[0].severidad).toBe('ALTA');
+  });
 });

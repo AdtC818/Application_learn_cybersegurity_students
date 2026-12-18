@@ -35,4 +35,22 @@ describe('SqlInjectionDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('no reporta nada con un template literal sin variables', () => {
+    const codigo = 'db.query(`SELECT id, nombre FROM productos`);';
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(0);
+  });
+
+  it('reporta la línea y la severidad CRITICA con pool.execute y concatenación', () => {
+    const codigo = `
+      function buscarPedido(id) {
+        return pool.execute('SELECT * FROM pedidos WHERE id = ' + id);
+      }
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+    expect(hallazgos[0].linea).toBe(3);
+    expect(hallazgos[0].severidad).toBe('CRITICA');
+  });
 });
