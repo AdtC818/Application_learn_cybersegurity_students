@@ -23,4 +23,21 @@ describe('CorsMisconfigurationDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('no reporta nada cuando la cabecera manual usa un origen específico', () => {
+    const codigo = `res.header('Access-Control-Allow-Origin', 'https://mi-sitio.com');`;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(0);
+  });
+
+  it('reporta la línea y la severidad MEDIA con cors y origin: true', () => {
+    const codigo = `
+      const app = express();
+      app.use(cors({ origin: true, credentials: true }));
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+    expect(hallazgos[0].linea).toBe(3);
+    expect(hallazgos[0].severidad).toBe('MEDIA');
+  });
 });

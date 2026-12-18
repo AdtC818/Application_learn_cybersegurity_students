@@ -23,4 +23,21 @@ describe('WeakCryptoDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('no reporta nada con createCipheriv y aes-256-gcm', () => {
+    const codigo = `const cipher = crypto.createCipheriv('aes-256-gcm', clave, iv);`;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(0);
+  });
+
+  it('reporta la línea y la severidad MEDIA aunque el algoritmo esté en mayúsculas', () => {
+    const codigo = `
+      const crypto = require('crypto');
+      const huella = crypto.createHash('SHA1').update(archivo).digest('hex');
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(1);
+    expect(hallazgos[0].linea).toBe(3);
+    expect(hallazgos[0].severidad).toBe('MEDIA');
+  });
 });

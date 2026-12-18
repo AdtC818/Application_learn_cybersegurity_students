@@ -27,4 +27,24 @@ describe('InsecureSessionCookiesDetector', () => {
     const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
     expect(hallazgos).toHaveLength(0);
   });
+
+  it('no reporta nada cuando res.cookie usa httpOnly, secure y sameSite', () => {
+    const codigo = `res.cookie('token', token, { httpOnly: true, secure: true, sameSite: 'strict' });`;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos).toHaveLength(0);
+  });
+
+  it('reporta un hallazgo por bandera con su línea y su severidad', () => {
+    const codigo = `
+      app.use(session({
+        secret: process.env.SESSION_SECRET,
+        cookie: { secure: false, httpOnly: false },
+      }));
+    `;
+    const hallazgos = detector.detectar(parsearFragmento(codigo), codigo);
+    expect(hallazgos.map((h) => [h.linea, h.severidad])).toEqual([
+      [4, 'ALTA'],
+      [4, 'MEDIA'],
+    ]);
+  });
 });
