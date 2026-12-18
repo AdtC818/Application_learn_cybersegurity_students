@@ -12,15 +12,8 @@ export interface AnalizarCodigoEntrada {
 }
 
 /**
- * AnalizarCodigo (use case)
- *
- * Orchestrates a single analysis run: parse the source into an AST (via
- * the ParserCodigo port), run every registered DetectorVulnerabilidad
- * strategy against it, collect the findings into an Analisis entity and,
- * optionally, persist it (via the RepositorioAnalisis port).
- *
- * This class only depends on ports/entities — never on @babel/* or Prisma
- * directly — which is what keeps it trivially unit-testable with fakes.
+ * Parses the code, runs every detector and returns the findings as an Analisis.
+ * It only depends on ports, so tests can use fakes instead of Babel or Prisma.
  */
 export class AnalizarCodigo {
   constructor(

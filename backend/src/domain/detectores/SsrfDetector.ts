@@ -32,13 +32,8 @@ function esUrlInsegura(nodo: Node): boolean {
 }
 
 /**
- * SsrfDetector (Server-Side Request Forgery)
- *
- * Flags outgoing HTTP calls (fetch, axios, a generic `request()`) whose
- * target URL is built directly from request input, with no visible
- * allowlist check. An attacker could point the server at internal
- * services (e.g. `http://169.254.169.254/...` cloud metadata, or an
- * internal admin panel) that are not meant to be reachable from outside.
+ * Flags outgoing HTTP calls (fetch, axios.get, request...) whose URL comes from req.*. The client
+ * could make the server call internal services, like the cloud metadata endpoint.
  */
 export class SsrfDetector implements DetectorVulnerabilidad {
   readonly tipo = 'SSRF' as const;

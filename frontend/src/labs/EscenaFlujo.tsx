@@ -30,10 +30,7 @@ interface Props {
   frenaEnCentro?: boolean;
 }
 
-/**
- * El esquema más usado por los laboratorios:
- * quien envía → la aplicación → el recurso que se ve afectado.
- */
+/** El esquema más usado por los laboratorios: quien envía, la aplicación y el recurso afectado. */
 export default function EscenaFlujo({
   titulo,
   envios,

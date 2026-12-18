@@ -2,12 +2,7 @@ import _traverse from '@babel/traverse';
 import * as t from '@babel/types';
 import type { Node } from '@babel/types';
 
-/**
- * @babel/traverse's CommonJS/ESM interop is inconsistent across bundlers
- * and runtimes (sometimes the function is the module itself, sometimes it's
- * under `.default`). This normalizes it once so every detector can just
- * `import { traverse } from './utilidadesAst'` and not worry about it.
- */
+/** @babel/traverse is exported differently in CommonJS and ESM. This picks the function in both cases. */
 export const traverse: typeof _traverse =
   typeof _traverse === 'function' ? _traverse : (_traverse as any).default;
 

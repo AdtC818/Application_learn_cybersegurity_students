@@ -13,22 +13,12 @@ import {
 
 const PROPIEDADES_PELIGROSAS = new Set(['innerHTML', 'outerHTML']);
 
-/** True for anything that is not a plain string literal — i.e. a value we cannot prove is safe/static. */
+/** True for anything that is not a plain string literal, so we cannot prove it is static. */
 function esValorDinamico(nodo: Node): boolean {
   return !esLiteralPuro(nodo) && (contieneInterpolacionDinamica(nodo) || !t.isStringLiteral(nodo));
 }
 
-/**
- * XssDetector
- *
- * Flags two classic DOM-based XSS sinks:
- *  - `element.innerHTML = <dynamic value>` / `.outerHTML = ...`
- *  - `document.write(<dynamic value>)`
- *
- * "Dynamic" here means anything other than a literal/constant string:
- * a bare identifier, a member access, a function call, a template literal
- * with interpolation, or a concatenation involving a non-literal.
- */
+/** Flags innerHTML/outerHTML assignments and document.write() calls with anything that is not a fixed string. */
 export class XssDetector implements DetectorVulnerabilidad {
   readonly tipo = 'XSS' as const;
   readonly nombre = 'Cross-Site Scripting (XSS)';

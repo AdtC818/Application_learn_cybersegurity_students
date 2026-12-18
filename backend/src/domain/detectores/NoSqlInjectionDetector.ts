@@ -26,13 +26,8 @@ function esObjetoDeSolicitudSinFiltrar(nodo: t.Node): boolean {
 }
 
 /**
- * NoSqlInjectionDetector
- *
- * Flags calls like `Usuario.find(req.body)` — passing a whole request
- * object straight into a MongoDB-style query method. Because MongoDB
- * filters are plain objects, an attacker can inject operators such as
- * `{ "$gt": "" }` or `{ "$where": "..." }` through any field, bypassing
- * authentication or extracting unintended data.
+ * Flags a whole req.body, req.query or req.params passed to a MongoDB query method, like
+ * `Usuario.find(req.body)`, because the client can send operators such as `$gt` or `$where`.
  */
 export class NoSqlInjectionDetector implements DetectorVulnerabilidad {
   readonly tipo = 'NOSQL_INJECTION' as const;

@@ -1,10 +1,6 @@
 /**
- * Modelo de la cadena de prototipos de JavaScript para el laboratorio de
- * Prototype Pollution.
- *
- * IMPORTANTE: no se toca el Object.prototype real de la página. Todo ocurre
- * sobre objetos "de modelo" (simples registros), así que la simulación no
- * puede contaminar nada de verdad.
+ * Modelo de la cadena de prototipos para el laboratorio de Prototype Pollution.
+ * Trabaja sobre objetos de modelo, así que nunca toca el Object.prototype real de la página.
  */
 
 export interface ObjModelo {

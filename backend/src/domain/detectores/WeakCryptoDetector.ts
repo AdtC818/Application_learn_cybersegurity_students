@@ -8,14 +8,8 @@ const ALGORITMOS_DEBILES = new Set(['md5', 'sha1', 'des', 'rc4']);
 const METODOS_CRYPTO_VIGILADOS = new Set(['createHash', 'createCipher', 'createDecipher']);
 
 /**
- * WeakCryptoDetector
- *
- * Flags two things from Node's built-in `crypto` module:
- *  1. `createHash('md5' | 'sha1')` and similarly weak algorithms, which are
- *     broken for collision resistance and unsafe for passwords/signatures.
- *  2. `createCipher()` / `createDecipher()` (any algorithm), which are
- *     deprecated because they derive the key and IV insecurely — regardless
- *     of which cipher name is passed.
+ * Flags createHash/createCipher/createDecipher with a weak algorithm (md5, sha1, des, rc4), and any
+ * createCipher/createDecipher call, because they derive the key and IV in an unsafe way.
  */
 export class WeakCryptoDetector implements DetectorVulnerabilidad {
   readonly tipo = 'WEAK_CRYPTO' as const;

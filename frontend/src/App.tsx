@@ -13,7 +13,7 @@ import Historial from './componentes/Historial';
 import { GaleriaLaboratorios, VistaLaboratorio } from './componentes/Laboratorios';
 
 const MENSAJE_BD =
-  'Revisa que DATABASE_URL esté configurada en backend/.env y que hayas corrido la migración (npx prisma migrate dev).';
+  'Revisa que DATABASE_URL esté configurada en backend/.env y que hayas creado las tablas con: npm exec --workspace=backend -- prisma migrate deploy';
 
 function mensajeDe(err: unknown): string {
   return err instanceof Error ? err.message : 'Error desconocido.';

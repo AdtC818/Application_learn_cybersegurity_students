@@ -21,7 +21,7 @@ const METODOS_SISTEMA_ARCHIVOS = new Set([
   'unlinkSync',
 ]);
 
-/** True for `req.params.x`, `req.query.x` or `req.body.x` — a value a client fully controls. */
+/** True for `req.params.x`, `req.query.x` or `req.body.x`, values the client controls. */
 function referenciaEntradaDeUsuario(nodo: Node): boolean {
   if (t.isMemberExpression(nodo)) {
     if (
@@ -48,14 +48,7 @@ function esRutaInsegura(nodo: Node): boolean {
   return false;
 }
 
-/**
- * PathTraversalDetector
- *
- * Flags filesystem calls (fs.readFile, fs.writeFileSync, etc.) whose path
- * argument is built directly from request input (req.params/query/body),
- * with no visible sanitization such as `path.basename()` or an allowlist
- * check — the classic `../../etc/passwd` traversal vector.
- */
+/** Flags fs calls (readFile, writeFileSync, unlink...) whose path is built directly from req.params, req.query or req.body. */
 export class PathTraversalDetector implements DetectorVulnerabilidad {
   readonly tipo = 'PATH_TRAVERSAL' as const;
   readonly nombre = 'Path Traversal (recorrido de directorios)';

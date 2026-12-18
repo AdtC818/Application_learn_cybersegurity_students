@@ -20,12 +20,8 @@ function pareceValorPlaceholder(valor: string): boolean {
 }
 
 /**
- * HardcodedSecretsDetector
- *
- * Flags string literals assigned to a variable, object property, or object
- * member whose name looks like it holds a credential (password, token,
- * apiKey, secret, etc.). It intentionally does NOT flag values read from
- * `process.env`, since that is the recommended, safe pattern.
+ * Flags string literals assigned to a variable or property whose name looks like a credential
+ * (password, token, apiKey, secret...). Values read from process.env are not flagged.
  */
 export class HardcodedSecretsDetector implements DetectorVulnerabilidad {
   readonly tipo = 'HARDCODED_SECRETS' as const;
